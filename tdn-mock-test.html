@@ -32,6 +32,8 @@
   /* ── SCREENS ── */
   .screen { display: none; }
   .screen.active { display: block; }
+  #landing.active { display: flex; }
+  #results.active { display: block; }
 
   /* ── LANDING ── */
   #landing {
@@ -599,10 +601,11 @@ let currentPart = 1;
 function selectExam(n){ /* only 1 exam for now */ }
 
 function startExam(){
-  document.getElementById('landing').classList.remove('active');
+  const landing = document.getElementById('landing');
+  landing.classList.remove('active');
+  landing.style.display = 'none';
   const examEl = document.getElementById('exam');
-  examEl.classList.add('active');
-  examEl.style.display='flex';
+  examEl.style.display = 'flex';
   buildPart1();
   startTimer(30*60);
 }
@@ -726,8 +729,8 @@ function submitAll(){
 // ── RESULTS ──
 function showResults(){
   document.getElementById('exam').style.display='none';
-  document.getElementById('exam').classList.remove('active');
-  document.getElementById('results').classList.add('active');
+  const resultsEl = document.getElementById('results');
+  resultsEl.style.display = 'block';
 
   // Score MC
   let correct=0;
@@ -849,7 +852,7 @@ function restart(){
 }
 
 // Init
-document.getElementById('landing').style.display='';
+document.getElementById('landing').style.display='flex';
 </script>
 </body>
 </html>
