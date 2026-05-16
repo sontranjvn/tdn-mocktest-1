@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thi Thử Tuyển Sinh Lớp 6 – Trường THCS Trần Đại Nghĩa</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:wght@400;600;700&display=swap');
+
+  :root {
+    --red: #C0392B;
+    --red-dark: #96281B;
+    --gold: #D4AC0D;
+    --gold-light: #F9E79F;
+    --navy: #1A2744;
+    --navy-light: #2C3E6B;
+    --bg: #F5F1EB;
+    --card: #FFFFFF;
+    --text: #1C1C1C;
+    --muted: #666;
+    --border: #DDD;
+    --success: #1E8449;
+    --success-bg: #D5F5E3;
+    --error: #C0392B;
+    --error-bg: #FADBD8;
+    --shadow: 0 2px 12px rgba(0,0,0,0.1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Source Sans 3', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* ── SCREENS ── */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ── LANDING ── */
+  #landing {
+    min-height: 100vh;
+    background: linear-gradient(160deg, var(--navy) 0%, var(--navy-light) 60%, #3B5998 100%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 40px 20px; text-align: center; position: relative; overflow: hidden;
+  }
+  #landing::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  .landing-badge {
+    background: var(--gold); color: var(--navy); font-weight: 700;
+    padding: 6px 20px; border-radius: 20px; font-size: 13px; letter-spacing: 1px;
+    text-transform: uppercase; margin-bottom: 24px;
+  }
+  .landing-title {
+    font-family: 'Merriweather', serif;
+    font-size: clamp(24px, 5vw, 42px); color: #fff; line-height: 1.3;
+    margin-bottom: 8px; max-width: 700px;
+  }
+  .landing-sub { font-size: 18px; color: rgba(255,255,255,0.7); margin-bottom: 40px; }
+  .exam-cards { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; margin-bottom: 40px; max-width: 860px; }
+  .exam-card {
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 12px; padding: 20px 24px; text-align: left; color: #fff;
+    flex: 1 1 220px; max-width: 260px; cursor: pointer;
+    transition: all 0.2s; position: relative;
+  }
+  .exam-card:hover { background: rgba(255,255,255,0.15); transform: translateY(-3px); }
+  .exam-card.selected { background: rgba(212,172,13,0.2); border-color: var(--gold); }
+  .exam-card .card-num { font-size: 12px; color: var(--gold); font-weight: 700; letter-spacing: 1px; margin-bottom: 8px; }
+  .exam-card .card-title { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+  .exam-card .card-meta { font-size: 13px; color: rgba(255,255,255,0.6); }
+  .exam-card .card-check {
+    position: absolute; top: 12px; right: 12px;
+    width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; color: var(--gold); transition: all 0.2s;
+  }
+  .exam-card.selected .card-check { background: var(--gold); border-color: var(--gold); color: var(--navy); }
+  .btn-start {
+    background: var(--gold); color: var(--navy); font-weight: 700;
+    font-size: 18px; padding: 16px 56px; border: none; border-radius: 50px;
+    cursor: pointer; transition: all 0.2s; font-family: inherit; letter-spacing: 0.5px;
+  }
+  .btn-start:hover { background: #F0C30F; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(212,172,13,0.4); }
+  .info-row { display: flex; gap: 32px; margin-bottom: 40px; flex-wrap: wrap; justify-content: center; }
+  .info-item { color: rgba(255,255,255,0.8); font-size: 14px; display: flex; align-items: center; gap: 8px; }
+  .info-item span { font-size: 20px; }
+
+  /* ── EXAM LAYOUT ── */
+  #exam { display: none; flex-direction: column; min-height: 100vh; }
+  #exam.active { display: flex; }
+  .exam-header {
+    background: var(--navy); color: #fff; padding: 12px 24px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 100; box-shadow: var(--shadow);
+    flex-wrap: wrap; gap: 8px;
+  }
+  .exam-header-title { font-family: 'Merriweather', serif; font-size: 15px; }
+  .part-tabs { display: flex; gap: 4px; }
+  .part-tab {
+    padding: 6px 16px; border-radius: 20px; font-size: 13px; font-weight: 600;
+    cursor: pointer; border: 1px solid rgba(255,255,255,0.3); color: rgba(255,255,255,0.6);
+    background: transparent; transition: all 0.2s; font-family: inherit;
+  }
+  .part-tab.active { background: var(--gold); color: var(--navy); border-color: var(--gold); }
+  .part-tab.done { border-color: var(--success); color: var(--success); }
+  .timer-box {
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.1); border-radius: 8px; padding: 6px 14px;
+  }
+  .timer-label { font-size: 12px; color: rgba(255,255,255,0.6); }
+  .timer-val { font-size: 20px; font-weight: 700; font-family: monospace; color: #fff; min-width: 60px; }
+  .timer-val.warning { color: #FF6B6B; }
+
+  /* ── PART CONTENT ── */
+  .exam-body { flex: 1; padding: 32px 24px; max-width: 860px; margin: 0 auto; width: 100%; }
+  .part-header { margin-bottom: 28px; }
+  .part-header h2 { font-family: 'Merriweather', serif; font-size: 22px; color: var(--navy); margin-bottom: 6px; }
+  .part-header p { color: var(--muted); font-size: 14px; }
+  .section-title {
+    font-weight: 700; font-size: 15px; color: var(--navy);
+    border-left: 4px solid var(--red); padding-left: 12px;
+    margin: 28px 0 16px;
+  }
+
+  /* ── QUESTION CARD ── */
+  .q-card {
+    background: var(--card); border-radius: 12px; padding: 24px;
+    margin-bottom: 16px; box-shadow: var(--shadow); border: 1px solid var(--border);
+    transition: border-color 0.2s;
+  }
+  .q-card.answered { border-color: var(--gold); }
+  .q-num { font-size: 12px; font-weight: 700; color: var(--red); letter-spacing: 1px; margin-bottom: 10px; }
+  .q-text { font-size: 15px; line-height: 1.7; margin-bottom: 18px; }
+  .q-context {
+    background: #F8F9FA; border-left: 3px solid var(--gold);
+    padding: 14px 16px; border-radius: 0 8px 8px 0;
+    font-size: 14px; line-height: 1.7; margin-bottom: 16px; color: #333; font-style: italic;
+  }
+  /* MC options */
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option-btn {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 12px 16px; border: 2px solid var(--border); border-radius: 8px;
+    cursor: pointer; transition: all 0.15s; background: #fff; text-align: left;
+    font-family: inherit; font-size: 14px; line-height: 1.5;
+  }
+  .option-btn:hover { border-color: var(--navy); background: #F0F3FA; }
+  .option-btn.selected { border-color: var(--navy); background: #EAF0FF; }
+  .option-btn.correct { border-color: var(--success); background: var(--success-bg); }
+  .option-btn.wrong { border-color: var(--error); background: var(--error-bg); }
+  .option-letter {
+    width: 26px; height: 26px; border-radius: 50%; background: var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 13px; flex-shrink: 0; margin-top: 1px;
+  }
+  .option-btn.selected .option-letter { background: var(--navy); color: #fff; }
+  .option-btn.correct .option-letter { background: var(--success); color: #fff; }
+  .option-btn.wrong .option-letter { background: var(--error); color: #fff; }
+  /* Essay */
+  .essay-box {
+    width: 100%; min-height: 140px; padding: 14px; border: 2px solid var(--border);
+    border-radius: 8px; font-family: inherit; font-size: 14px; line-height: 1.7;
+    resize: vertical; transition: border-color 0.2s; background: #fff;
+  }
+  .essay-box:focus { outline: none; border-color: var(--navy); }
+  /* Listening */
+  .audio-player {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--navy); border-radius: 10px; padding: 14px 20px;
+    margin-bottom: 20px;
+  }
+  .audio-player audio { flex: 1; height: 36px; }
+  .audio-note { color: rgba(255,255,255,0.7); font-size: 13px; margin-top: 6px; }
+  /* Fill in blank */
+  .fill-group { display: flex; flex-direction: column; gap: 12px; }
+  .fill-item { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .fill-item label { font-size: 14px; min-width: 40px; font-weight: 700; color: var(--muted); }
+  .fill-input {
+    border: none; border-bottom: 2px solid var(--border); padding: 4px 8px;
+    font-size: 14px; font-family: inherit; background: transparent; min-width: 200px;
+    transition: border-color 0.2s; flex: 1;
+  }
+  .fill-input:focus { outline: none; border-color: var(--navy); }
+  /* TF */
+  .tf-group { display: flex; gap: 10px; margin-top: 8px; }
+  .tf-btn {
+    padding: 6px 20px; border: 2px solid var(--border); border-radius: 20px;
+    cursor: pointer; font-family: inherit; font-size: 14px; font-weight: 600;
+    background: #fff; transition: all 0.15s;
+  }
+  .tf-btn.selected-true { border-color: var(--success); background: var(--success-bg); color: var(--success); }
+  .tf-btn.selected-false { border-color: var(--error); background: var(--error-bg); color: var(--error); }
+  /* Answer reveal */
+  .answer-reveal {
+    margin-top: 14px; background: var(--success-bg); border-left: 3px solid var(--success);
+    border-radius: 0 6px 6px 0; padding: 10px 14px; font-size: 13px;
+    display: none;
+  }
+  .answer-reveal.show { display: block; }
+  .answer-reveal strong { color: var(--success); }
+
+  /* ── NAV BUTTONS ── */
+  .nav-row {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--border);
+    flex-wrap: wrap; gap: 12px;
+  }
+  .btn-nav {
+    padding: 12px 28px; border-radius: 8px; font-family: inherit;
+    font-size: 15px; font-weight: 600; cursor: pointer; border: none;
+    transition: all 0.2s;
+  }
+  .btn-secondary { background: #fff; color: var(--navy); border: 2px solid var(--navy); }
+  .btn-secondary:hover { background: var(--navy); color: #fff; }
+  .btn-primary { background: var(--red); color: #fff; }
+  .btn-primary:hover { background: var(--red-dark); }
+  .btn-gold { background: var(--gold); color: var(--navy); }
+  .btn-gold:hover { background: #F0C30F; }
+  .progress-bar { height: 4px; background: var(--border); border-radius: 2px; margin-bottom: 2px; }
+  .progress-fill { height: 100%; background: var(--gold); border-radius: 2px; transition: width 0.3s; }
+
+  /* ── RESULTS ── */
+  #results { background: var(--bg); min-height: 100vh; padding: 40px 24px; }
+  .result-inner { max-width: 700px; margin: 0 auto; }
+  .result-header { text-align: center; margin-bottom: 40px; }
+  .result-header h1 { font-family: 'Merriweather', serif; font-size: 28px; color: var(--navy); margin-bottom: 8px; }
+  .score-circle {
+    width: 140px; height: 140px; border-radius: 50%;
+    border: 6px solid var(--gold); display: flex; flex-direction: column;
+    align-items: center; justify-content: center; margin: 24px auto;
+    background: #fff; box-shadow: 0 4px 20px rgba(212,172,13,0.3);
+  }
+  .score-num { font-size: 40px; font-weight: 700; color: var(--navy); line-height: 1; }
+  .score-denom { font-size: 16px; color: var(--muted); }
+  .result-section { background: #fff; border-radius: 12px; padding: 24px; margin-bottom: 20px; box-shadow: var(--shadow); }
+  .result-section h3 { font-family: 'Merriweather', serif; font-size: 17px; color: var(--navy); margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .result-q { margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid #F0F0F0; }
+  .result-q:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .result-q-text { font-size: 14px; line-height: 1.6; margin-bottom: 6px; }
+  .result-answer { font-size: 13px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .tag { padding: 2px 10px; border-radius: 10px; font-size: 12px; font-weight: 600; }
+  .tag-correct { background: var(--success-bg); color: var(--success); }
+  .tag-wrong { background: var(--error-bg); color: var(--error); }
+  .tag-key { background: var(--gold-light); color: var(--navy); }
+  .essay-review { background: #F8F9FA; border-radius: 8px; padding: 12px; font-size: 13px; line-height: 1.6; margin-top: 8px; }
+  .rubric-box { background: var(--gold-light); border-radius: 8px; padding: 14px; font-size: 13px; line-height: 1.7; margin-top: 10px; }
+  .rubric-box strong { color: var(--navy); }
+  .btn-restart { display: block; margin: 32px auto 0; padding: 14px 40px; background: var(--navy); color: #fff; border: none; border-radius: 8px; font-size: 16px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .btn-restart:hover { background: var(--navy-light); }
+  .result-essay-ans { font-size: 13px; color: var(--muted); font-style: italic; border-left: 3px solid var(--gold); padding-left: 10px; margin-top: 8px; }
+
+  /* modal confirm */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 200; align-items: center; justify-content: center; }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background: #fff; border-radius: 16px; padding: 32px; max-width: 420px; width: 90%; text-align: center; }
+  .modal-box h3 { font-family: 'Merriweather', serif; font-size: 20px; margin-bottom: 12px; color: var(--navy); }
+  .modal-box p { color: var(--muted); margin-bottom: 24px; font-size: 14px; line-height: 1.6; }
+  .modal-btns { display: flex; gap: 12px; justify-content: center; }
+  .modal-btns button { padding: 10px 28px; border-radius: 8px; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+  .modal-cancel { background: #fff; border: 2px solid var(--border); color: var(--text); }
+  .modal-confirm { background: var(--red); color: #fff; border: none; }
+
+  @media(max-width:600px) {
+    .exam-header { padding: 10px 14px; }
+    .exam-body { padding: 20px 14px; }
+    .q-card { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ LANDING ═══════════════ -->
+<div id="landing" class="screen active">
+  <div class="landing-badge">🏫 Trường THCS Trần Đại Nghĩa – TP.HCM</div>
+  <h1 class="landing-title">Thi Thử Tuyển Sinh Lớp 6</h1>
+  <p class="landing-sub">Chọn đề thi và bắt đầu luyện tập</p>
+
+  <div class="info-row">
+    <div class="info-item"><span>⏱</span> 90 phút tổng</div>
+    <div class="info-item"><span>📝</span> Phần 1: Trắc nghiệm (30 phút)</div>
+    <div class="info-item"><span>✍️</span> Phần 2: Tự luận (60 phút)</div>
+  </div>
+
+  <div class="exam-cards">
+    <div class="exam-card selected" data-exam="1" onclick="selectExam(1)">
+      <div class="card-num">ĐỀ SỐ 1</div>
+      <div class="card-title">Bộ đề tổng hợp</div>
+      <div class="card-meta">Trắc nghiệm + Toán + Tiếng Anh + Văn</div>
+      <div class="card-check" id="check1">✓</div>
+    </div>
+  </div>
+
+  <button class="btn-start" onclick="startExam()">Bắt đầu thi thử →</button>
+</div>
+
+<!-- ═══════════════ EXAM ═══════════════ -->
+<div id="exam" class="screen">
+  <header class="exam-header">
+    <div class="exam-header-title">Thi Thử Tuyển Sinh Lớp 6 – Trần Đại Nghĩa</div>
+    <div class="part-tabs">
+      <button class="part-tab active" id="tab1" onclick="switchPart(1)">Phần 1: Trắc nghiệm</button>
+      <button class="part-tab" id="tab2" onclick="switchPart(2)">Phần 2: Tự luận</button>
+    </div>
+    <div class="timer-box">
+      <span class="timer-label" id="timer-label">Thời gian còn lại</span>
+      <span class="timer-val" id="timer-display">30:00</span>
+    </div>
+  </header>
+
+  <!-- PART 1: TRẮC NGHIỆM -->
+  <div id="part1" class="exam-body" style="display:block">
+    <div class="part-header">
+      <h2>Phần 1 – Trắc nghiệm</h2>
+      <p>20 câu • 30 phút • Nhiều lĩnh vực kiến thức</p>
+      <div class="progress-bar" style="margin-top:10px"><div class="progress-fill" id="p1-progress" style="width:0%"></div></div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px" id="p1-count">0 / 20 câu đã trả lời</div>
+    </div>
+    <div id="p1-questions"></div>
+    <div class="nav-row">
+      <div></div>
+      <button class="btn-nav btn-primary" onclick="submitPart1()">Nộp Phần 1 & Tiếp tục →</button>
+    </div>
+  </div>
+
+  <!-- PART 2: TỰ LUẬN -->
+  <div id="part2" class="exam-body" style="display:none">
+    <div class="part-header">
+      <h2>Phần 2 – Tự luận</h2>
+      <p>3 phân môn: Tiếng Anh • Toán tư duy • Đọc hiểu & Làm văn • 60 phút</p>
+      <div class="progress-bar" style="margin-top:10px"><div class="progress-fill" id="p2-progress" style="width:0%"></div></div>
+    </div>
+
+    <!-- English -->
+    <div class="section-title">🇬🇧 I. TIẾNG ANH (Listening – Reading – Writing)</div>
+
+    <div class="q-card" id="qe-listen">
+      <div class="q-num">PHẦN NGHE</div>
+      <div class="q-text">Nghe đoạn thông báo về <em>Nature Discovery Day</em>. Nghe 2 lần. Điền vào chỗ trống (KHÔNG QUÁ 4 từ).</div>
+      <div class="audio-player">
+        <div style="color:#fff">
+          <div style="font-weight:700;margin-bottom:4px">🎧 File nghe</div>
+          <audio controls id="audio1">
+            <source src="MOCKTEST_-_listening.mp3" type="audio/mpeg">
+          </audio>
+          <div class="audio-note">Nếu không nghe được file, bạn có thể đọc transcript phía dưới để luyện đọc hiểu.</div>
+        </div>
+      </div>
+      <div class="fill-group">
+        <div class="fill-item"><label>1.</label><span style="font-size:14px">Each activity will have sessions for children, teenagers, and </span><input class="fill-input" id="l1" placeholder="..."><span style="font-size:14px">.</span></div>
+        <div class="fill-item"><label>2.</label><span style="font-size:14px">Sign up at the </span><input class="fill-input" id="l2" placeholder="..."><span style="font-size:14px"> on the day of the event.</span></div>
+        <div class="fill-item"><label>3.</label><span style="font-size:14px">Volunteers will help with setting up </span><input class="fill-input" id="l3" placeholder="..."><span style="font-size:14px"> and assisting with children's activities.</span></div>
+        <div class="fill-item"><label>4.</label><span style="font-size:14px">Participants must bring their own </span><input class="fill-input" id="l4" placeholder="..."><span style="font-size:14px"> and wear appropriate clothing.</span></div>
+      </div>
+    </div>
+
+    <div class="q-card" id="qe-read">
+      <div class="q-num">PHẦN ĐỌC</div>
+      <div class="q-text">Đọc đoạn văn và trả lời các câu hỏi.</div>
+      <div class="q-context">
+        April 30 is a significant day in Vietnamese history. It marks the Liberation of the South and National Reunification in 1975. On this day, the Vietnamese people ended the long war, bringing peace and unity to the country.<br><br>
+        To celebrate this day, people across Vietnam participate in parades, cultural performances, and flag-raising ceremonies. Many families visit historical sites like the Independence Palace in Ho Chi Minh City or the Ho Chi Minh Mausoleum in Hanoi. Schools often organize educational activities to teach students about the importance of national unity and freedom.<br><br>
+        In recent years, April 30 has also become a time for community service. Volunteers clean public areas, plant trees, and help disadvantaged families. This reflects the spirit of solidarity and patriotism that the day represents.
+      </div>
+
+      <div style="margin-bottom:16px">
+        <div style="font-size:14px;font-weight:600;margin-bottom:10px">Câu 1–2: True or False</div>
+        <div class="fill-group">
+          <div class="fill-item" style="flex-direction:column;align-items:flex-start;gap:8px">
+            <span style="font-size:14px">1. April 30 celebrates the beginning of the Vietnam War.</span>
+            <div class="tf-group">
+              <button class="tf-btn" onclick="setTF('tf1','True',this)">True</button>
+              <button class="tf-btn" onclick="setTF('tf1','False',this)">False</button>
+              <input type="hidden" id="tf1" value="">
+            </div>
+          </div>
+          <div class="fill-item" style="flex-direction:column;align-items:flex-start;gap:8px">
+            <span style="font-size:14px">2. People only visit historical sites on April 30.</span>
+            <div class="tf-group">
+              <button class="tf-btn" onclick="setTF('tf2','True',this)">True</button>
+              <button class="tf-btn" onclick="setTF('tf2','False',this)">False</button>
+              <input type="hidden" id="tf2" value="">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-bottom:16px">
+        <div style="font-size:14px;font-weight:600;margin-bottom:10px">Câu 3–4: Choose A, B, or C</div>
+        <div style="margin-bottom:14px">
+          <div style="font-size:14px;margin-bottom:8px">3. The main purpose of April 30 is to __________.</div>
+          <div class="options" id="opts-r1">
+            <button class="option-btn" onclick="selectMC('r1','A',this)"><span class="option-letter">A</span> start a new war</button>
+            <button class="option-btn" onclick="selectMC('r1','B',this)"><span class="option-letter">B</span> honor peace and unity</button>
+            <button class="option-btn" onclick="selectMC('r1','C',this)"><span class="option-letter">C</span> promote tourism</button>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:14px;margin-bottom:8px">4. Which activity is NOT mentioned in the passage?</div>
+          <div class="options" id="opts-r2">
+            <button class="option-btn" onclick="selectMC('r2','A',this)"><span class="option-letter">A</span> Planting trees</button>
+            <button class="option-btn" onclick="selectMC('r2','B',this)"><span class="option-letter">B</span> Watching fireworks</button>
+            <button class="option-btn" onclick="selectMC('r2','C',this)"><span class="option-letter">C</span> Cleaning public areas</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-bottom:8px">
+        <div style="font-size:14px;font-weight:600;margin-bottom:10px">Câu 5–6: Short answers</div>
+        <div class="fill-group">
+          <div class="fill-item"><label>5.</label><span style="font-size:14px">What do schools teach students about on April 30? (TWO WORDS)</span></div>
+          <input class="fill-input" id="r5" placeholder="Two words..." style="margin-left:40px;max-width:300px">
+          <div class="fill-item" style="margin-top:10px"><label>6.</label><span style="font-size:14px">Find a word meaning "working together".</span></div>
+          <input class="fill-input" id="r6" placeholder="One word..." style="margin-left:40px;max-width:200px">
+        </div>
+      </div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-num">PHẦN VIẾT</div>
+      <div class="q-text">Viết câu hoàn chỉnh từ gợi ý. Dùng KHÔNG QUÁ 15 từ.</div>
+      <div style="margin-bottom:16px">
+        <div style="font-size:13px;color:var(--muted);margin-bottom:6px">Câu 1: Many / children / excited / visit / historical sites / parents / April 30 //</div>
+        <textarea class="essay-box" id="w1" placeholder="Write your sentence here..." style="min-height:70px"></textarea>
+      </div>
+      <div>
+        <div style="font-size:13px;color:var(--muted);margin-bottom:6px">Câu 2: Although / weather / hot, / volunteers / continue / clean / streets / enthusiasm //</div>
+        <textarea class="essay-box" id="w2" placeholder="Write your sentence here..." style="min-height:70px"></textarea>
+      </div>
+    </div>
+
+    <!-- Math -->
+    <div class="section-title">🔢 II. TOÁN TƯ DUY & LOGIC</div>
+
+    <div class="q-card">
+      <div class="q-num">BÀI 1</div>
+      <div class="q-text">Có 2026 chiếc bóng đèn được đánh số từ 1 đến 2026. Bật sáng tất cả các bóng đèn, sau đó tắt các bóng đèn có số chia hết cho 8.<br><br>
+        <strong>a)</strong> Hỏi có bao nhiêu bóng đèn đã tắt?<br>
+        <strong>b)</strong> Tiếp tục tắt các bóng đèn có số chia hết cho 12. Sau hai lần tắt, có bao nhiêu bóng đèn còn sáng?
+      </div>
+      <textarea class="essay-box" id="m1" placeholder="Trình bày lời giải..."></textarea>
+    </div>
+
+    <div class="q-card">
+      <div class="q-num">BÀI 2</div>
+      <div class="q-text">Một hình chữ nhật và một hình vuông được ghép lại với nhau (hình vẽ đính kèm trong đề gốc).<br><br>
+        • Tính chu vi của hình tạo thành.<br>
+        • Tính diện tích của phần bị tô màu xám.
+      </div>
+      <textarea class="essay-box" id="m2" placeholder="Trình bày lời giải..."></textarea>
+    </div>
+
+    <div class="q-card">
+      <div class="q-num">BÀI 3</div>
+      <div class="q-text">Mùa giải 2017–2018, đội Manchester City lên ngôi vô địch giải ngoại hạng Anh với thành tích chỉ thua 2 trận sau 38 trận đấu, giành được 100 điểm. Hỏi đội này có bao nhiêu trận thắng?<br><em style="font-size:13px;color:var(--muted)">(Biết rằng: thắng = 3 điểm, hòa = 1 điểm, thua = 0 điểm)</em>
+      </div>
+      <textarea class="essay-box" id="m3" placeholder="Trình bày lời giải..."></textarea>
+    </div>
+
+    <!-- Vietnamese -->
+    <div class="section-title">📚 III. ĐỌC HIỂU & LÀM VĂN</div>
+
+    <div class="q-card">
+      <div class="q-num">VĂN BẢN ĐỌC HIỂU</div>
+      <div class="q-text">Đọc đoạn văn sau và thực hiện các yêu cầu.</div>
+      <div class="q-context">
+        <strong>LÒNG TRUNG THỰC</strong><br><br>
+        Guy Kawasaki là một cựu kỹ sư công nghệ của Apple. Ông đã chia sẻ trên Quora một câu chuyện thú vị của mình khi làm việc cùng Steve Jobs:<br><br>
+        "Một ngày nọ, Steve Jobs đột nhiên xuất hiện tại nơi làm việc của tôi cùng với một người đàn ông mà tôi chưa từng gặp bao giờ. Ông ấy không giới thiệu người đàn ông kia mà ngay lập tức hỏi tôi rằng: 'Anh nghĩ gì về một công ty có tên Knoware?'.<br><br>
+        Tôi đã trả lời Steve rằng sản phẩm của công ty đó rất tầm thường, nhàm chán và đơn điệu, không có gì để so sánh với sản phẩm chiến lược như Macintosh. Công ty này không phải là mối bận tâm đối với Apple.<br><br>
+        Sau khi nghe một loạt lời phê phán của tôi, lúc bấy giờ Steve mới giới thiệu người đứng bên cạnh: 'Tôi xin giới thiệu với anh đây là Archie McGill, Giám đốc điều hành của Knoware'.<br><br>
+        Tôi đã vượt qua được bài kiểm tra IQ của Steve Jobs như thế... Kinh nghiệm này đã dạy tôi rằng, bạn nên luôn luôn nói sự thật mà không cần lo ngại hậu quả."<br><br>
+        <span style="font-size:12px">(Bài test kỳ lạ của Steve Jobs - theo Khánh Hằng, Báo Cafef)</span>
+      </div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-num">CÂU a (2.0 điểm)</div>
+      <div class="q-text">Phương thức biểu đạt chính của văn bản trên là gì?</div>
+      <textarea class="essay-box" id="va" placeholder="Trả lời..." style="min-height:80px"></textarea>
+    </div>
+
+    <div class="q-card">
+      <div class="q-num">CÂU b (2.0 điểm)</div>
+      <div class="q-text">Nhân vật "tôi" đã làm thế nào để vượt qua bài kiểm tra IQ của Steve Jobs?</div>
+      <textarea class="essay-box" id="vb" placeholder="Trả lời..."></textarea>
+    </div>
+
+    <div class="q-card">
+      <div class="q-num">CÂU c (2.0 điểm)</div>
+      <div class="q-text">Dựa vào văn bản và hiểu biết của bản thân, theo em, vì sao tác giả cho rằng: <em>"bạn nên luôn luôn nói sự thật mà không cần lo ngại hậu quả"</em>?</div>
+      <textarea class="essay-box" id="vc" placeholder="Trả lời..."></textarea>
+    </div>
+
+    <div class="q-card">
+      <div class="q-num">CÂU d (2.0 điểm)</div>
+      <div class="q-text">Em có suy nghĩ gì về đòi hỏi của Steve Jobs: <em>"phải xuất sắc và vượt trội dẫn đầu trong lĩnh vực của mình, hoặc là bạn sẽ bị sa thải"</em>?</div>
+      <textarea class="essay-box" id="vd" placeholder="Nêu suy nghĩ của em..."></textarea>
+    </div>
+
+    <div class="q-card">
+      <div class="q-num">LÀM VĂN (7.0 điểm)</div>
+      <div class="q-text">Viết đoạn văn <strong>(5–7 câu)</strong> trình bày suy nghĩ của em về <strong>tầm quan trọng của lòng trung thực trong cuộc sống</strong>.</div>
+      <textarea class="essay-box" id="ve" placeholder="Viết đoạn văn của em ở đây..." style="min-height:200px"></textarea>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn-nav btn-secondary" onclick="switchPart(1)">← Xem lại Phần 1</button>
+      <button class="btn-nav btn-primary" onclick="confirmSubmit()">Nộp bài & Xem kết quả</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ RESULTS ═══════════════ -->
+<div id="results" class="screen">
+  <div class="result-inner">
+    <div class="result-header">
+      <div style="font-size:40px;margin-bottom:8px">🎉</div>
+      <h1>Kết quả thi thử</h1>
+      <p style="color:var(--muted)">Xem lại toàn bộ bài làm và đáp án gợi ý</p>
+      <div class="score-circle">
+        <div class="score-num" id="final-score">—</div>
+        <div class="score-denom">/ 20</div>
+      </div>
+      <div id="score-msg" style="font-size:15px;color:var(--muted)"></div>
+    </div>
+    <div id="result-body"></div>
+    <button class="btn-restart" onclick="restart()">🔄 Thi lại từ đầu</button>
+  </div>
+</div>
+
+<!-- ═══════════════ CONFIRM MODAL ═══════════════ -->
+<div class="modal-overlay" id="modal">
+  <div class="modal-box">
+    <h3>Xác nhận nộp bài?</h3>
+    <p>Sau khi nộp bài, bạn không thể chỉnh sửa câu trả lời. Bạn có chắc chắn muốn nộp bài không?</p>
+    <div class="modal-btns">
+      <button class="modal-cancel" onclick="closeModal()">Quay lại</button>
+      <button class="modal-confirm" onclick="submitAll()">Nộp bài</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── DATA ──
+const MC_QUESTIONS = [
+  { q:"Q1. To prepare for the Điện Biên Phủ Campaign, a brave soldier sacrificed his life to stop a cannon rolling down a hill. What was his name?", opts:["A. La Văn Cầu","B. Phan Đình Giót","C. Tô Vĩnh Diện","D. Bế Văn Đàn"], ans:"C" },
+  { q:"Q2. In a closed circuit, when the switch is closed it completes the circuit allowing current to flow. According to that description, which circuit will produce light when the switch is closed?", opts:["A. Circuit A","B. Circuit B","C. Circuit C","D. Circuit D"], ans:"B" },
+  { q:"Q3. Marie is weighing four blocks. Which block is the heaviest in weight?", opts:["Block A","Block B","Block C","Block D"], ans:"B" },
+  { q:"Q4. A class of 32 students needs tickets at 5,000đ each. When you buy 5 tickets, you get 1 free. How much does the class have to pay?", opts:["140,000đ","125,000đ","135,000đ","130,000đ"], ans:"C" },
+  { q:"Q5. In the sentence about plants, there is an incorrect word. Which of the following can replace it?", opts:["A. Nhưng","B. Như","C. Của","D. Và"], ans:"B" },
+  { q:"Q6. Which proverb best describes Phan Văn Học's actions?", opts:["Uống nước nhớ nguồn","Có chí thì nên","Đi một ngày đàng học một sàng khôn","Cả A và B"], ans:"B" },
+  { q:"Q7. Positive integers colored red(1), blue(2), green(3), red(4)... What color can the sum of a red and blue number be?", opts:["red or blue","only green","only red","only blue"], ans:"B" },
+  { q:"Q8. In the phrase "đồng bào", the word "đồng" means "same/shared". Which phrase uses "đồng" with a DIFFERENT meaning?", opts:["Đồng hương","Đồng chí","Đồng bằng","Đồng loại"], ans:"C" },
+  { q:"Q9. Dolphins often help those in distress at sea. We can call these dolphins:", opts:["Neighbors","Colleagues","Friends","Countrymen"], ans:"C" },
+  { q:"Q10. Between late May and early July, which special product do people buy when visiting Bắc Giang Province?", opts:["Nhãn lồng","Chuối ngự Đại Hoàng","Chè búp Tân Cương","Vải thiều Lục Ngạn"], ans:"D" },
+  { q:"Q11. April 30 is an important national holiday. What special occasion is it?", opts:["Dien Bien Phu Victory Day","Capital Liberation Day","National Independence Day","Day of liberating the South for national reunification"], ans:"D" },
+  { q:"Q12. The two countries sharing a border with Western Vietnam are:", opts:["Laos, Thailand","Laos, Cambodia","Thailand, Cambodia","Cambodia, Malaysia"], ans:"B" },
+  { q:"Q13. Which of the following foods are rich in calcium?", opts:["Meat","Fruit and vegetables","Egg, milk and seafood","Flour and rice"], ans:"C" },
+  { q:"Q14. A boy begins to have hair on armpits and legs, and has a low voice. What is happening?", opts:["He is suffering from a serious illness.","He is entering puberty.","He is being cursed.","He is an abnormal and weird person."], ans:"B" },
+  { q:"Q15. When you wake up with a high fever and headache, what should you do?", opts:["Try to go to school.","Go to the pharmacy to buy medicine.","Immediately notify your parents or an adult.","Do nothing, stay in a private room."], ans:"C" },
+  { q:"Q16. When you have a high fever, how should you safely lower your body temperature?", opts:["Eating an ice cream.","Placing an ice pack on your forehead.","Rubbing your body with a towel soaked in warm water.","All of the above."], ans:"C" },
+  { q:"Q17. What kind of vitamins can our body absorb under sunlight?", opts:["Vitamin A","Vitamin B","Vitamin C","Vitamin D"], ans:"D" },
+  { q:"Q18. What was our country's formal name during the Later Lê dynasty?", opts:["Đại Cồ Việt","Đại Việt","Việt Nam","Vạn Xuân"], ans:"B" },
+  { q:"Q19. Scales A and B are balanced. What is the weight of the item on scale?", opts:["4 kg","7 kg","6 kg","5 kg"], ans:"D" },
+  { q:"Q20. Deforestation rate 1981–1990: 0.8% (15.4M hectares/year). Starting from 1981, what area was left by 1984?", opts:["1,745.4 million hectares","1,702.4 million hectares","1,863.4 million hectares","1,878.8 million hectares"], ans:"D" },
+];
+
+const ESSAY_ANSWERS = {
+  listening: ["adults","registration desk","information booths","water bottles"],
+  reading_tf: ["False","False"],
+  reading_mc: { r1:"B", r2:"B" },
+  reading_short: { r5:"national unity", r6:"solidarity" },
+  writing: [
+    "Many children are excited to visit historical sites with their parents on April 30.",
+    "Although the weather was hot, volunteers continued to clean the streets with enthusiasm."
+  ],
+  math: [
+    "a) 253 bóng đèn\nb) 1689 bóng đèn còn sáng",
+    "Chu vi = (30+45)×2 = 150 cm\nDiện tích xám = 225 cm²",
+    "32 trận thắng"
+  ],
+  viet: {
+    a:"Tự sự",
+    b:"Không nói những lời tốt đẹp về phần mềm không nổi bật; nói thẳng sự tầm thường của công ty Knoware mà không lo sợ hậu quả.",
+    c:"Nói sự thật là bài kiểm tra sức mạnh và trí thông minh; mọi người muốn nghe sự thật để cải thiện bản thân; trung thực dễ dàng hơn dối trá.",
+    d:"(Câu hỏi mở – học sinh nêu suy nghĩ riêng và lý giải thuyết phục)",
+    e:"(Đoạn văn mở – chấm theo rubric: nội dung, kỹ năng viết, sáng tạo)"
+  }
+};
+
+// ── STATE ──
+let mcAnswers = {};
+let part1Submitted = false;
+let timerInterval = null;
+let timeLeft = 30*60;
+let currentPart = 1;
+
+// ── LANDING ──
+function selectExam(n){ /* only 1 exam for now */ }
+
+function startExam(){
+  document.getElementById('landing').classList.remove('active');
+  const examEl = document.getElementById('exam');
+  examEl.classList.add('active');
+  examEl.style.display='flex';
+  buildPart1();
+  startTimer(30*60);
+}
+
+// ── PART 1 BUILD ──
+function buildPart1(){
+  const container = document.getElementById('p1-questions');
+  container.innerHTML = '';
+  MC_QUESTIONS.forEach((q,i)=>{
+    const letters=['A','B','C','D'];
+    const card = document.createElement('div');
+    card.className='q-card';
+    card.id=`mc-card-${i}`;
+    let optsHtml = q.opts.map((o,j)=>`
+      <button class="option-btn" onclick="selectMCMain(${i},'${letters[j]}',this)">
+        <span class="option-letter">${letters[j]}</span>${o}
+      </button>`).join('');
+    card.innerHTML=`<div class="q-num">CÂU ${i+1}</div><div class="q-text">${q.q}</div><div class="options" id="opts-mc-${i}">${optsHtml}</div>`;
+    container.appendChild(card);
+  });
+}
+
+function selectMCMain(qIdx, letter, btn){
+  if(part1Submitted) return;
+  mcAnswers[qIdx]=letter;
+  const opts = document.querySelectorAll(`#opts-mc-${qIdx} .option-btn`);
+  opts.forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  document.getElementById(`mc-card-${qIdx}`).classList.add('answered');
+  updateP1Progress();
+}
+
+function updateP1Progress(){
+  const done = Object.keys(mcAnswers).length;
+  document.getElementById('p1-progress').style.width = (done/20*100)+'%';
+  document.getElementById('p1-count').textContent = `${done} / 20 câu đã trả lời`;
+}
+
+// ── MC for part2 reading ──
+const p2Answers = {};
+function selectMC(id, val, btn){
+  p2Answers[id]=val;
+  const opts = btn.parentElement.querySelectorAll('.option-btn');
+  opts.forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+
+function setTF(id, val, btn){
+  p2Answers[id]=val;
+  const group = btn.parentElement;
+  group.querySelectorAll('.tf-btn').forEach(b=>{
+    b.classList.remove('selected-true','selected-false');
+  });
+  btn.classList.add(val==='True'?'selected-true':'selected-false');
+}
+
+// ── TIMER ──
+function startTimer(seconds){
+  timeLeft=seconds;
+  clearInterval(timerInterval);
+  timerInterval=setInterval(()=>{
+    timeLeft--;
+    updateTimerDisplay();
+    if(timeLeft<=0){
+      clearInterval(timerInterval);
+      if(currentPart===1){ submitPart1(); }
+      else { submitAll(); }
+    }
+  },1000);
+}
+
+function updateTimerDisplay(){
+  const m=Math.floor(timeLeft/60), s=timeLeft%60;
+  const str=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  const el=document.getElementById('timer-display');
+  el.textContent=str;
+  el.classList.toggle('warning', timeLeft<300);
+}
+
+// ── PART SWITCHING ──
+function switchPart(n){
+  currentPart=n;
+  document.getElementById('part1').style.display= n===1?'block':'none';
+  document.getElementById('part2').style.display= n===2?'block':'none';
+  document.getElementById('tab1').classList.toggle('active',n===1);
+  document.getElementById('tab2').classList.toggle('active',n===2);
+  if(n===2){
+    document.getElementById('timer-label').textContent='Thời gian còn lại';
+  }
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function submitPart1(){
+  if(part1Submitted) return;
+  part1Submitted=true;
+  clearInterval(timerInterval);
+  // Mark answers
+  MC_QUESTIONS.forEach((q,i)=>{
+    const letters=['A','B','C','D'];
+    const opts=document.querySelectorAll(`#opts-mc-${i} .option-btn`);
+    opts.forEach((btn,j)=>{
+      btn.disabled=true;
+      if(letters[j]===q.ans) btn.classList.add('correct');
+      if(mcAnswers[i]===letters[j] && letters[j]!==q.ans) btn.classList.add('wrong');
+    });
+  });
+  document.getElementById('tab1').classList.add('done');
+  switchPart(2);
+  startTimer(60*60);
+}
+
+function confirmSubmit(){ document.getElementById('modal').classList.add('show'); }
+function closeModal(){ document.getElementById('modal').classList.remove('show'); }
+
+function submitAll(){
+  closeModal();
+  clearInterval(timerInterval);
+  showResults();
+}
+
+// ── RESULTS ──
+function showResults(){
+  document.getElementById('exam').style.display='none';
+  document.getElementById('exam').classList.remove('active');
+  document.getElementById('results').classList.add('active');
+
+  // Score MC
+  let correct=0;
+  MC_QUESTIONS.forEach((q,i)=>{ if(mcAnswers[i]===q.ans) correct++; });
+  document.getElementById('final-score').textContent=correct;
+  const pct=Math.round(correct/20*100);
+  let msg='';
+  if(pct>=85) msg='🌟 Xuất sắc! Em đã sẵn sàng cho kỳ thi thực sự.';
+  else if(pct>=70) msg='👍 Tốt! Tiếp tục ôn luyện thêm nhé.';
+  else if(pct>=50) msg='📖 Cần ôn luyện thêm. Đừng nản chí!';
+  else msg='💪 Hãy xem lại kiến thức và thử lại nhé!';
+  document.getElementById('score-msg').textContent=msg;
+
+  const body=document.getElementById('result-body');
+  body.innerHTML='';
+
+  // MC Review
+  let mcHtml='<div class="result-section"><h3>📋 Phần 1: Trắc nghiệm ('+correct+'/20)</h3>';
+  const letters=['A','B','C','D'];
+  MC_QUESTIONS.forEach((q,i)=>{
+    const ua=mcAnswers[i]||'—';
+    const ok=ua===q.ans;
+    mcHtml+=`<div class="result-q">
+      <div class="result-q-text"><strong>Câu ${i+1}:</strong> ${q.q}</div>
+      <div class="result-answer">
+        <span class="tag ${ok?'tag-correct':'tag-wrong'}">Em chọn: ${ua} ${ok?'✓':'✗'}</span>
+        ${!ok?`<span class="tag tag-key">Đáp án: ${q.ans}</span>`:''}
+      </div>
+    </div>`;
+  });
+  mcHtml+='</div>';
+  body.innerHTML+=mcHtml;
+
+  // English Review
+  const la=[document.getElementById('l1').value||'(trống)',document.getElementById('l2').value||'(trống)',document.getElementById('l3').value||'(trống)',document.getElementById('l4').value||'(trống)'];
+  const engKeys=ESSAY_ANSWERS.listening;
+  let engHtml='<div class="result-section"><h3>🇬🇧 Phần 2 – Tiếng Anh</h3>';
+  engHtml+='<div style="font-size:14px;font-weight:600;margin-bottom:10px">Phần Nghe – Điền từ</div>';
+  la.forEach((v,i)=>{
+    const ok=v.toLowerCase().trim()===engKeys[i].toLowerCase();
+    engHtml+=`<div class="result-q"><div class="result-answer">
+      <span>Câu ${i+1}:</span>
+      <span class="tag ${ok?'tag-correct':'tag-wrong'}">${v} ${ok?'✓':'✗'}</span>
+      ${!ok?`<span class="tag tag-key">Đáp án: ${engKeys[i]}</span>`:''}
+    </div></div>`;
+  });
+  engHtml+='<div style="font-size:14px;font-weight:600;margin:16px 0 10px">Phần Đọc – True/False & Multiple Choice</div>';
+  ['tf1','tf2'].forEach((id,i)=>{
+    const ua=p2Answers[id]||'(trống)';
+    const ok=ua===ESSAY_ANSWERS.reading_tf[i];
+    engHtml+=`<div class="result-q"><div class="result-answer">
+      <span>Câu ${i+1} (T/F):</span>
+      <span class="tag ${ok?'tag-correct':'tag-wrong'}">${ua} ${ok?'✓':'✗'}</span>
+      ${!ok?`<span class="tag tag-key">Đáp án: ${ESSAY_ANSWERS.reading_tf[i]}</span>`:''}
+    </div></div>`;
+  });
+  ['r1','r2'].forEach((id,i)=>{
+    const ua=p2Answers[id]||'(trống)';
+    const correct_ans=ESSAY_ANSWERS.reading_mc[id];
+    const ok=ua===correct_ans;
+    engHtml+=`<div class="result-q"><div class="result-answer">
+      <span>Câu ${i+3} (MC):</span>
+      <span class="tag ${ok?'tag-correct':'tag-wrong'}">${ua} ${ok?'✓':'✗'}</span>
+      ${!ok?`<span class="tag tag-key">Đáp án: ${correct_ans}</span>`:''}
+    </div></div>`;
+  });
+  ['r5','r6'].forEach((id,i)=>{
+    const val=document.getElementById(id).value||'(trống)';
+    engHtml+=`<div class="result-q"><div class="result-q-text">Câu ${i+5} (Short answer): ${val}</div>
+      <div class="rubric-box"><strong>Đáp án gợi ý:</strong> ${ESSAY_ANSWERS.reading_short[id]}</div></div>`;
+  });
+  const w1=document.getElementById('w1').value;
+  const w2=document.getElementById('w2').value;
+  engHtml+=`<div style="font-size:14px;font-weight:600;margin:16px 0 10px">Phần Viết – Câu hoàn chỉnh</div>`;
+  [w1,w2].forEach((w,i)=>{
+    engHtml+=`<div class="result-q">
+      <div class="result-q-text"><strong>Câu ${i+1}:</strong></div>
+      <div class="essay-review">${w||'(Chưa trả lời)'}</div>
+      <div class="rubric-box"><strong>Gợi ý:</strong> ${ESSAY_ANSWERS.writing[i]}</div>
+    </div>`;
+  });
+  engHtml+='</div>';
+  body.innerHTML+=engHtml;
+
+  // Math Review
+  let mathHtml='<div class="result-section"><h3>🔢 Phần 2 – Toán tư duy</h3>';
+  ['m1','m2','m3'].forEach((id,i)=>{
+    const val=document.getElementById(id).value;
+    mathHtml+=`<div class="result-q">
+      <div class="result-q-text"><strong>Bài ${i+1}:</strong></div>
+      <div class="essay-review">${val||'(Chưa trả lời)'}</div>
+      <div class="rubric-box"><strong>Đáp án:</strong><br>${ESSAY_ANSWERS.math[i].replace(/\n/g,'<br>')}</div>
+    </div>`;
+  });
+  mathHtml+='</div>';
+  body.innerHTML+=mathHtml;
+
+  // Viet Review
+  const vkeys=['va','vb','vc','vd','ve'];
+  const vlabels=['Câu a – Phương thức biểu đạt','Câu b – Cách vượt qua bài test','Câu c – Vì sao nói sự thật?','Câu d – Suy nghĩ về đòi hỏi của Steve Jobs','Làm văn – Đoạn văn về lòng trung thực'];
+  const vans=[ESSAY_ANSWERS.viet.a,ESSAY_ANSWERS.viet.b,ESSAY_ANSWERS.viet.c,ESSAY_ANSWERS.viet.d,ESSAY_ANSWERS.viet.e];
+  let vietHtml='<div class="result-section"><h3>📚 Phần 2 – Đọc hiểu & Làm văn</h3>';
+  vkeys.forEach((id,i)=>{
+    const val=document.getElementById(id).value;
+    vietHtml+=`<div class="result-q">
+      <div class="result-q-text"><strong>${vlabels[i]}:</strong></div>
+      <div class="essay-review">${val||'(Chưa trả lời)'}</div>
+      <div class="rubric-box"><strong>Gợi ý đáp án:</strong> ${vans[i]}</div>
+    </div>`;
+  });
+  vietHtml+='</div>';
+  body.innerHTML+=vietHtml;
+
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function restart(){
+  location.reload();
+}
+
+// Init
+document.getElementById('landing').style.display='';
+</script>
+</body>
+</html>
