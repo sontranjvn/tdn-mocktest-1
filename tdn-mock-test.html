@@ -29,11 +29,7 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: 'Source Sans 3', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
 
-  /* ── SCREENS ── */
-  .screen { display: none; }
-  .screen.active { display: block; }
-  #landing.active { display: flex; }
-  #results.active { display: block; }
+  /* screens managed by JS style.display */
 
   /* ── LANDING ── */
   #landing {
@@ -88,8 +84,8 @@
   .info-item span { font-size: 20px; }
 
   /* ── EXAM LAYOUT ── */
-  #exam { display: none; flex-direction: column; min-height: 100vh; }
-  #exam.active { display: flex; }
+  #exam { flex-direction: column; min-height: 100vh; background: var(--bg); }
+
   .exam-header {
     background: var(--navy); color: #fff; padding: 12px 24px;
     display: flex; align-items: center; justify-content: space-between;
@@ -272,7 +268,7 @@
 <body>
 
 <!-- ═══════════════ LANDING ═══════════════ -->
-<div id="landing" class="screen active">
+<div id="landing">
   <div class="landing-badge">🏫 Trường THCS Trần Đại Nghĩa – TP.HCM</div>
   <h1 class="landing-title">Thi Thử Tuyển Sinh Lớp 6</h1>
   <p class="landing-sub">Chọn đề thi và bắt đầu luyện tập</p>
@@ -284,7 +280,7 @@
   </div>
 
   <div class="exam-cards">
-    <div class="exam-card selected" data-exam="1" onclick="selectExam(1)">
+    <div class="exam-card selected" data-exam="1">
       <div class="card-num">ĐỀ SỐ 1</div>
       <div class="card-title">Bộ đề tổng hợp</div>
       <div class="card-meta">Trắc nghiệm + Toán + Tiếng Anh + Văn</div>
@@ -296,7 +292,7 @@
 </div>
 
 <!-- ═══════════════ EXAM ═══════════════ -->
-<div id="exam" class="screen">
+<div id="exam" style="display:none;flex-direction:column;min-height:100vh">
   <header class="exam-header">
     <div class="exam-header-title">Thi Thử Tuyển Sinh Lớp 6 – Trần Đại Nghĩa</div>
     <div class="part-tabs">
@@ -513,7 +509,7 @@
 </div>
 
 <!-- ═══════════════ RESULTS ═══════════════ -->
-<div id="results" class="screen">
+<div id="results" style="display:none">
   <div class="result-inner">
     <div class="result-header">
       <div style="font-size:40px;margin-bottom:8px">🎉</div>
@@ -545,27 +541,27 @@
 <script>
 // ── DATA ──
 const MC_QUESTIONS = [
-  { q:"Q1. To prepare for the Điện Biên Phủ Campaign, a brave soldier sacrificed his life to stop a cannon rolling down a hill. What was his name?", opts:["A. La Văn Cầu","B. Phan Đình Giót","C. Tô Vĩnh Diện","D. Bế Văn Đàn"], ans:"C" },
-  { q:"Q2. In a closed circuit, when the switch is closed it completes the circuit allowing current to flow. According to that description, which circuit will produce light when the switch is closed?", opts:["A. Circuit A","B. Circuit B","C. Circuit C","D. Circuit D"], ans:"B" },
-  { q:"Q3. Marie is weighing four blocks. Which block is the heaviest in weight?", opts:["Block A","Block B","Block C","Block D"], ans:"B" },
-  { q:"Q4. A class of 32 students needs tickets at 5,000đ each. When you buy 5 tickets, you get 1 free. How much does the class have to pay?", opts:["140,000đ","125,000đ","135,000đ","130,000đ"], ans:"C" },
-  { q:"Q5. In the sentence about plants, there is an incorrect word. Which of the following can replace it?", opts:["A. Nhưng","B. Như","C. Của","D. Và"], ans:"B" },
-  { q:"Q6. Which proverb best describes Phan Văn Học's actions?", opts:["Uống nước nhớ nguồn","Có chí thì nên","Đi một ngày đàng học một sàng khôn","Cả A và B"], ans:"B" },
-  { q:"Q7. Positive integers colored red(1), blue(2), green(3), red(4)... What color can the sum of a red and blue number be?", opts:["red or blue","only green","only red","only blue"], ans:"B" },
-  { q:"Q8. In the phrase "đồng bào", the word "đồng" means "same/shared". Which phrase uses "đồng" with a DIFFERENT meaning?", opts:["Đồng hương","Đồng chí","Đồng bằng","Đồng loại"], ans:"C" },
-  { q:"Q9. Dolphins often help those in distress at sea. We can call these dolphins:", opts:["Neighbors","Colleagues","Friends","Countrymen"], ans:"C" },
-  { q:"Q10. Between late May and early July, which special product do people buy when visiting Bắc Giang Province?", opts:["Nhãn lồng","Chuối ngự Đại Hoàng","Chè búp Tân Cương","Vải thiều Lục Ngạn"], ans:"D" },
-  { q:"Q11. April 30 is an important national holiday. What special occasion is it?", opts:["Dien Bien Phu Victory Day","Capital Liberation Day","National Independence Day","Day of liberating the South for national reunification"], ans:"D" },
-  { q:"Q12. The two countries sharing a border with Western Vietnam are:", opts:["Laos, Thailand","Laos, Cambodia","Thailand, Cambodia","Cambodia, Malaysia"], ans:"B" },
-  { q:"Q13. Which of the following foods are rich in calcium?", opts:["Meat","Fruit and vegetables","Egg, milk and seafood","Flour and rice"], ans:"C" },
-  { q:"Q14. A boy begins to have hair on armpits and legs, and has a low voice. What is happening?", opts:["He is suffering from a serious illness.","He is entering puberty.","He is being cursed.","He is an abnormal and weird person."], ans:"B" },
-  { q:"Q15. When you wake up with a high fever and headache, what should you do?", opts:["Try to go to school.","Go to the pharmacy to buy medicine.","Immediately notify your parents or an adult.","Do nothing, stay in a private room."], ans:"C" },
-  { q:"Q16. When you have a high fever, how should you safely lower your body temperature?", opts:["Eating an ice cream.","Placing an ice pack on your forehead.","Rubbing your body with a towel soaked in warm water.","All of the above."], ans:"C" },
-  { q:"Q17. What kind of vitamins can our body absorb under sunlight?", opts:["Vitamin A","Vitamin B","Vitamin C","Vitamin D"], ans:"D" },
-  { q:"Q18. What was our country's formal name during the Later Lê dynasty?", opts:["Đại Cồ Việt","Đại Việt","Việt Nam","Vạn Xuân"], ans:"B" },
-  { q:"Q19. Scales A and B are balanced. What is the weight of the item on scale?", opts:["4 kg","7 kg","6 kg","5 kg"], ans:"D" },
-  { q:"Q20. Deforestation rate 1981–1990: 0.8% (15.4M hectares/year). Starting from 1981, what area was left by 1984?", opts:["1,745.4 million hectares","1,702.4 million hectares","1,863.4 million hectares","1,878.8 million hectares"], ans:"D" },
-];
+  { q:'Q1. Để chuẩn bị cho chiến dịch Điện Biên Phủ, một chiến sĩ dũng cảm đã hy sinh để chặn khẩu pháo lăn xuống dốc. Tên anh là gì?', opts:['A. La Văn Cầu','B. Phan Đình Giót','C. Tô Vĩnh Diện','D. Bế Văn Đàn'], ans:'C' },
+  { q:'Q2. In a closed circuit, when the switch is closed it completes the circuit allowing current to flow. Which circuit will produce light when the switch is closed?', opts:['A. Circuit A','B. Circuit B','C. Circuit C','D. Circuit D'], ans:'B' },
+  { q:'Q3. Marie is weighing four blocks. Which block is the heaviest?', opts:['Block A','Block B','Block C','Block D'], ans:'B' },
+  { q:'Q4. A class of 32 students needs tickets at 5,000đ each. Buy 5 get 1 free. How much does the class pay?', opts:['140,000đ','125,000đ','135,000đ','130,000đ'], ans:'C' },
+  { q:'Q5. In the sentence about plants, there is an incorrect word. Which word can replace it?', opts:['A. Nhưng','B. Như','C. Của','D. Và'], ans:'B' },
+  { q:'Q6. Which proverb best describes Phan Van Hoc\'s actions?', opts:['Uống nước nhớ nguồn','Có chí thì nên','Đi một ngày đàng học một sàng khôn','Cả A và B'], ans:'B' },
+  { q:'Q7. Positive integers: 1=red, 2=blue, 3=green, 4=red... What color can the sum of a red and blue number be?', opts:['red or blue','only green','only red','only blue'], ans:'B' },
+  { q:'Q8. In the phrase DONG BAO, the word DONG means same/shared. Which phrase uses DONG with a DIFFERENT meaning?', opts:['Đồng hương','Đồng chí','Đồng bằng','Đồng loại'], ans:'C' },
+  { q:'Q9. Dolphins often help those in distress at sea. We can call these dolphins:', opts:['Neighbors','Colleagues','Friends','Countrymen'], ans:'C' },
+  { q:'Q10. Between late May and early July, which special product is famous in Bac Giang Province?', opts:['Nhãn lồng','Chuối ngự Đại Hoàng','Chè búp Tân Cương','Vải thiều Lục Ngạn'], ans:'D' },
+  { q:'Q11. April 30 is an important national holiday. What occasion is it?', opts:['Dien Bien Phu Victory Day','Capital Liberation Day','National Independence Day','Day of liberating the South for national reunification'], ans:'D' },
+  { q:'Q12. The two countries sharing a border with Western Vietnam are:', opts:['Laos, Thailand','Laos, Cambodia','Thailand, Cambodia','Cambodia, Malaysia'], ans:'B' },
+  { q:'Q13. Which foods are rich in calcium?', opts:['Meat','Fruit and vegetables','Egg, milk and seafood','Flour and rice'], ans:'C' },
+  { q:'Q14. A boy begins to have hair on armpits/legs and has a low voice. What is happening?', opts:['He is suffering from a serious illness.','He is entering puberty.','He is being cursed.','He is an abnormal person.'], ans:'B' },
+  { q:'Q15. When you wake up with high fever and headache, what should you do?', opts:['Try to go to school.','Go to the pharmacy to buy medicine.','Immediately notify your parents or an adult.','Do nothing, stay in a private room.'], ans:'C' },
+  { q:'Q16. When you have a high fever, how should you safely lower your body temperature?', opts:['Eating an ice cream.','Placing an ice pack on your forehead.','Rubbing your body with a towel soaked in warm water.','All of the above.'], ans:'C' },
+  { q:'Q17. What kind of vitamins can our body absorb under sunlight?', opts:['Vitamin A','Vitamin B','Vitamin C','Vitamin D'], ans:'D' },
+  { q:'Q18. What was the formal name of Vietnam during the Later Le dynasty?', opts:['Đại Cồ Việt','Đại Việt','Việt Nam','Vạn Xuân'], ans:'B' },
+  { q:'Q19. Scales A and B are balanced. What is the weight of the item on scale C?', opts:['4 kg','7 kg','6 kg','5 kg'], ans:'D' },
+  { q:'Q20. Deforestation rate 1981-1990: 0.8% (15.4M hectares/year). Starting 1981, what area was left by 1984?', opts:['1,745.4 million hectares','1,702.4 million hectares','1,863.4 million hectares','1,878.8 million hectares'], ans:'D' },
+]
 
 const ESSAY_ANSWERS = {
   listening: ["adults","registration desk","information booths","water bottles"],
@@ -598,16 +594,22 @@ let timeLeft = 30*60;
 let currentPart = 1;
 
 // ── LANDING ──
-function selectExam(n){ /* only 1 exam for now */ }
-
 function startExam(){
+  // Hide landing
   const landing = document.getElementById('landing');
-  landing.classList.remove('active');
-  landing.style.display = 'none';
+  landing.style.cssText = 'display:none';
+  
+  // Show exam
   const examEl = document.getElementById('exam');
-  examEl.style.display = 'flex';
+  examEl.style.cssText = 'display:flex; flex-direction:column; min-height:100vh';
+  
+  // Ensure part1 visible, part2 hidden
+  document.getElementById('part1').style.display = 'block';
+  document.getElementById('part2').style.display = 'none';
+  
   buildPart1();
   startTimer(30*60);
+  window.scrollTo(0,0);
 }
 
 // ── PART 1 BUILD ──
@@ -645,7 +647,7 @@ function updateP1Progress(){
 }
 
 // ── MC for part2 reading ──
-const p2Answers = {};
+let p2Answers = {};
 function selectMC(id, val, btn){
   p2Answers[id]=val;
   const opts = btn.parentElement.querySelectorAll('.option-btn');
@@ -848,11 +850,60 @@ function showResults(){
 }
 
 function restart(){
-  location.reload();
+  // Reset state
+  mcAnswers = {};
+  part1Submitted = false;
+  timeLeft = 30*60;
+  currentPart = 1;
+  clearInterval(timerInterval);
+
+  // Hide results, show landing
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('exam').style.display = 'none';
+  document.getElementById('landing').style.display = 'flex';
+
+  // Reset timer display
+  document.getElementById('timer-display').textContent = '30:00';
+  document.getElementById('timer-display').classList.remove('warning');
+
+  // Reset tabs
+  document.getElementById('tab1').classList.add('active');
+  document.getElementById('tab1').classList.remove('done');
+  document.getElementById('tab2').classList.remove('active');
+
+  // Reset progress
+  document.getElementById('p1-progress').style.width = '0%';
+  document.getElementById('p1-count').textContent = '0 / 20 câu đã trả lời';
+
+  // Reset part visibility
+  document.getElementById('part1').style.display = 'block';
+  document.getElementById('part2').style.display = 'none';
+
+  // Clear all inputs in part2
+  document.querySelectorAll('input[type=text], input:not([type]), textarea').forEach(el => el.value = '');
+  document.querySelectorAll('.fill-input').forEach(el => el.value = '');
+  document.querySelectorAll('input[type=hidden]').forEach(el => el.value = '');
+
+  // Reset TF buttons
+  document.querySelectorAll('.tf-btn').forEach(b => {
+    b.classList.remove('selected-true','selected-false');
+  });
+
+  // Reset p2 MC options
+  document.querySelectorAll('#opts-r1 .option-btn, #opts-r2 .option-btn').forEach(b => {
+    b.classList.remove('selected');
+  });
+
+  // Clear p2Answers
+  Object.keys(p2Answers).forEach(k => delete p2Answers[k]);
+
+  // Rebuild part1
+  buildPart1();
 }
 
 // Init
-document.getElementById('landing').style.display='flex';
+document.getElementById('landing').style.cssText = 'display:flex';
+document.getElementById('results').style.display = 'none';
 </script>
 </body>
 </html>
